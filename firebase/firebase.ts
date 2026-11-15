@@ -2,16 +2,8 @@ import { initializeApp } from "firebase/app";
 import {
   initializeAuth,
   getReactNativePersistence,
-  GoogleAuthProvider,
-  signInWithCredential,
 } from "firebase/auth";
 import ReactNativeAsyncStorage from "@react-native-async-storage/async-storage";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
-
-// 1. Configurar Google (una vez, al inicio)
-GoogleSignin.configure({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-});
 
 // 2. Config de Firebase
 const firebaseConfig = {
@@ -30,28 +22,14 @@ export const auth = initializeAuth(db, {
   persistence: getReactNativePersistence(ReactNativeAsyncStorage),
 });
 
-// 4. Función principal de login con Google
-export async function signInWithGoogle() {
-  try {
-    await GoogleSignin.hasPlayServices();
+// firebase.ts (añadir al final)
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
-    const userInfo = await GoogleSignin.signIn();
-
-    // En versiones nuevas el idToken está en userInfo.data?.idToken
-    // En versiones antiguas estaba en userInfo.idToken. Cubrimos ambas:
-    const idToken =
-      (userInfo as any)?.data?.idToken ?? (userInfo as any)?.idToken;
-
-    if (!idToken) {
-      throw new Error("No se obtuvo idToken de Google.");
-    }
-
-    const googleCredential = GoogleAuthProvider.credential(idToken);
-    const userCredential = await signInWithCredential(auth, googleCredential);
-
-    return userCredential.user;
-  } catch (error) {
-    console.error("Error during Google Sign-In:", error);
-    throw error;
-  }
+export async function registerWithEmail(email: string, password: string) {
+  const userCredential = await createUserWithEmailAndPassword(
+    auth,
+    email.trim(),
+    password,
+  );
+  return userCredential.user;
 }

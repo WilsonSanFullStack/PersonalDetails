@@ -1,11 +1,18 @@
 import { StyleSheet } from "react-native";
 import { Text, View } from "../theme";
+import {useAuth}  from '../context/AuthContext'
 
 export default function ScreenHome() {
+  const { user} = useAuth()
+  console.log(user?.providerData)
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>hi ScreenHome</Text>
-      <Text style={styles.container}>{process.env.EXPO_PUBLIC_API_messagingSenderId}</Text>
+      <Text variant='bodyMuted'  style={styles.title}>{user?.email}</Text>
+      <Text variant='bodyMuted' style={styles.title}>{user?.uid}</Text>
+      <Text variant='bodyMuted' style={styles.title}>{user?.photoURL}</Text>
+      
     </View>
   );
 }

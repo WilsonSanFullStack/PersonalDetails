@@ -1,10 +1,12 @@
-import { createElement, forwardRef } from "react";
+import { createElement, forwardRef, useState } from "react";
 import { DarkTheme, DefaultTheme, Theme } from "@react-navigation/native";
 import {
   Pressable as NativePressable,
   Text as NativeText,
   View as NativeView,
   useColorScheme,
+  TextInput as NativeTextInput,
+  type TextInputProps,
   type PressableProps,
   type TextProps,
   type ViewProps,
@@ -71,17 +73,17 @@ export function useAppTheme() {
 /* ------------------------------------------------------------------ */
 
 export type TextVariant =
-  | "title"      // H1
-  | "subtitle"   // H2
-  | "heading"    // H3
-  | "body"       // párrafo normal
-  | "bodyMuted"  // párrafo secundario
-  | "caption"    // texto pequeño
-  | "label"      // label de formulario
-  | "input"      // texto dentro de inputs
-  | "error"      // mensaje de error
-  | "success"    // mensaje de éxito
-  | "link";      // texto tipo enlace / botón
+  | "title" // H1
+  | "subtitle" // H2
+  | "heading" // H3
+  | "body" // párrafo normal
+  | "bodyMuted" // párrafo secundario
+  | "caption" // texto pequeño
+  | "label" // label de formulario
+  | "input" // texto dentro de inputs
+  | "error" // mensaje de error
+  | "success" // mensaje de éxito
+  | "link"; // texto tipo enlace / botón
 
 export interface ThemedTextProps extends TextProps {
   variant?: TextVariant;
@@ -193,16 +195,16 @@ function getTextVariantStyles(
 /* ------------------------------------------------------------------ */
 
 export type ViewVariant =
-  | "default"    // fondo principal de la app
-  | "surface"    // tarjeta / card
-  | "muted"      // superficie sutil
-  | "bordered"   // superficie con borde
-  | "card"       // tarjeta con sombra
-  | "row"        // fila horizontal centrada
-  | "center"     // centra contenido
-  | "divider"    // separador
-  | "error"      // caja de error
-  | "success";   // caja de éxito
+  | "default" // fondo principal de la app
+  | "surface" // tarjeta / card
+  | "muted" // superficie sutil
+  | "bordered" // superficie con borde
+  | "card" // tarjeta con sombra
+  | "row" // fila horizontal centrada
+  | "center" // centra contenido
+  | "divider" // separador
+  | "error" // caja de error
+  | "success"; // caja de éxito
 
 export interface ThemedViewProps extends ViewProps {
   variant?: ViewVariant;
@@ -293,19 +295,22 @@ function getViewVariantStyles(
 /* ------------------------------------------------------------------ */
 
 export type PressableVariant =
-  | "primary"     // botón principal (fondo accent)
-  | "secondary"   // botón secundario (fondo surface con borde)
-  | "ghost"       // solo texto
-  | "danger"      // acción destructiva
-  | "link"        // como enlace
-  | "card";       // tarjeta pulsable
+  | "primary" // botón principal (fondo accent)
+  | "secondary" // botón secundario (fondo surface con borde)
+  | "ghost" // solo texto
+  | "danger" // acción destructiva
+  | "link" // como enlace
+  | "card"; // tarjeta pulsable
 
 export interface ThemedPressableProps extends PressableProps {
   variant?: PressableVariant;
 }
 
 export const Pressable = forwardRef<NativeView, ThemedPressableProps>(
-  function ThemedPressable({ style, variant = "primary", disabled, ...props }, ref) {
+  function ThemedPressable(
+    { style, variant = "primary", disabled, ...props },
+    ref,
+  ) {
     const { colors } = useAppTheme();
 
     const variantStyles = getPressableVariantStyles(variant, colors);
@@ -380,6 +385,122 @@ function getPressableVariantStyles(
         padding: 16,
         borderWidth: 1,
         borderColor: colors.border,
+      };
+    default:
+      return {};
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* TEXT INPUT VARIANTS                                                 */
+/* ------------------------------------------------------------------ */
+
+export type TextInputVariant =
+  | "default"   // input estándar con borde
+  | "filled"    // input con fondo relleno
+  | "outline"   // input solo con borde, sin fondo
+  | "error"     // input en estado de error
+  | "success";  // input en estado de éxito
+
+export interface ThemedTextInputProps extends TextInputProps {
+  variant?: TextInputVariant;
+  /** Muestra el foco con color de acento (por defecto true) */
+  highlightOnFocus?: boolean;
+}
+
+export const TextInput = forwardRef<NativeTextInput, ThemedTextInputProps>(
+  function ThemedTextInput(
+    {
+      style,
+      variant = "default",
+      highlightOnFocus = true,
+      onFocus,
+      onBlur,
+      editable = true,
+      ...props
+    },
+    ref,
+  ) {
+    const { colors } = useAppTheme();
+    const [focused, setFocused] = useState(false);
+
+    const variantStyles = getTextInputVariantStyles(variant, colors);
+
+    const focusStyles =
+      highlightOnFocus && focused && editable
+        ? { borderColor: colors.accent, borderWidth: 2 }
+        : null;
+
+    const disabledStyles = !editable
+      ? { opacity: 0.5, backgroundColor: colors.surfaceMuted }
+      : null;
+
+    return createElement(NativeTextInput, {
+      ...props,
+      ref,
+      editable,
+      placeholderTextColor: props.placeholderTextColor ?? colors.textSubtle,
+      onFocus: (e) => {
+        setFocused(true);
+        onFocus?.(e);
+      },
+      onBlur: (e) => {
+        setFocused(false);
+        onBlur?.(e);
+      },
+      style: [
+        // base
+        {
+          color: colors.text,
+          fontSize: 16,
+          lineHeight: 22,
+          paddingVertical: 12,
+          paddingHorizontal: 14,
+          borderRadius: 10,
+        },
+        variantStyles,
+        focusStyles,
+        disabledStyles,
+        style,
+      ],
+    });
+  },
+);
+
+function getTextInputVariantStyles(
+  variant: TextInputVariant,
+  colors: ReturnType<typeof useAppTheme>["colors"],
+) {
+  switch (variant) {
+    case "default":
+      return {
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border,
+      };
+    case "filled":
+      return {
+        backgroundColor: colors.surfaceMuted,
+        borderWidth: 1,
+        borderColor: "transparent",
+      };
+    case "outline":
+      return {
+        backgroundColor: "transparent",
+        borderWidth: 1,
+        borderColor: colors.border,
+      };
+    case "error":
+      return {
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.danger,
+      };
+    case "success":
+      return {
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.success,
       };
     default:
       return {};
