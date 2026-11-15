@@ -11,7 +11,6 @@ export default function ScreenHome() {
       <Text style={styles.title}>hi ScreenHome</Text>
       <Text variant='bodyMuted'  style={styles.title}>{user?.email}</Text>
       <Text variant='bodyMuted' style={styles.title}>{user?.uid}</Text>
-      <Text variant='bodyMuted' style={styles.title}>{user?.photoURL}</Text>
       
     </View>
   );
