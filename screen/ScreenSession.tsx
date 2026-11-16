@@ -66,7 +66,7 @@ const ScreenSession = () => {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      navigation.navigate("Home");
+      // navigation.navigate("Home");
     } catch (error) {
       console.error("Error al iniciar sesion:", error);
       setErrorMessage(getSignInErrorMessage(error));

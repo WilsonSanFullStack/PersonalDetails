@@ -1,12 +1,14 @@
 import * as React from "react";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Alert } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { signOut } from "@firebase/auth";
+import { auth } from "./firebase/firebase";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import { useAppTheme, View } from "./theme";
+import { useAppTheme, View, Pressable, Text } from "./theme";
 
 import ScreenWelcome from "./screen/ScreenWelcome";
 import ScreenSession from "./screen/ScreenSession";
@@ -17,7 +19,34 @@ import ScreenRegister from "./screen/ScreenRegister";
 import ScreenHome from "./screen/ScreenHome";
 
 const Stack = createNativeStackNavigator<PublicStackParamList>();
-const Tab = createBottomTabNavigator<{ Home: undefined; registro: undefined }>();
+const Tab = createBottomTabNavigator<{
+  Home: undefined;
+  registro: undefined;
+}>();
+
+function LogoutButton() {
+  const { colors } = useAppTheme();
+
+  const handleLogout = () => {
+    Alert.alert("cerrar sesion", "¿Desea cerrar sesión?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Cerrar sesion",
+        style: "destructive",
+        onPress: () => signOut(auth),
+      },
+    ]);
+  };
+  return (
+    <Pressable
+      variant="ghost"
+      onPress={handleLogout}
+      style={{ paddingHorizontal: 8 }}
+    >
+      <Text style={{ color: colors.danger, fontWeight: "600" }}>Salir </Text>
+    </Pressable>
+  );
+}
 
 function MyTab() {
   const { colors } = useAppTheme();
@@ -33,6 +62,7 @@ function MyTab() {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
         },
+        headerRight: () => <LogoutButton />,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         sceneStyle: { backgroundColor: colors.background },
